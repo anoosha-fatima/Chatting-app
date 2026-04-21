@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    background: #111827;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app {
+    width: 380px;
+    height: 620px;
+    background: #0b1220;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+  }
+
+  /* HEADER */
+  .header {
+    background: #1f2937;
+    color: #fff;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 1px solid #374151;
+  }
+
+  /* CHAT AREA */
+  #messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* MESSAGE ROW */
+  .message {
+    display: flex;
+    width: 100%;
+  }
+
+  .message.me {
+    justify-content: flex-end;
+  }
+
+  .message.other {
+    justify-content: flex-start;
+  }
+
+  /* BUBBLE */
+  .bubble {
+    position: relative;
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* MY MESSAGE */
+  .me .bubble {
+    background: #2563eb;
+    color: #fff;
+    border-bottom-right-radius: 5px;
+  }
+
+  .me .bubble::after {
+    content: "";
+    position: absolute;
+    right: -6px;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    background: #2563eb;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+
+  /* OTHER MESSAGE */
+  .other .bubble {
+    background: #374151;
+    color: #e5e7eb;
+    border-bottom-left-radius: 5px;
+  }
+
+  .other .bubble::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    background: #374151;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    display: flex;
+    padding: 10px;
+    background: #1f2937;
+    border-top: 1px solid #374151;
+    gap: 10px;
+  }
+
+  #msginput {
+    flex: 1;
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+    outline: none;
+    background: #374151;
+    color: white;
+    font-size: 14px;
+  }
+
+  #msginput::placeholder {
+    color: #9ca3af;
+  }
+
+  #btn {
+    padding: 10px 18px;
+    border-radius: 25px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+
+  #btn:hover {
+    background: #1d4ed8;
+  }
+
+  /* SCROLLBAR */
+  #messages::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  #messages::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 10px;
+  }
+</style>
+<body>
+    <!-- <h1>Chatting App</h1>
+
+   <div id="chat">
+    <p></p>
+    <input type="text" placeholder="Enter your message" id="msginput">
+    <button id="btn">Send</button>
+   </div> -->
+   <div class="app">
+  <div class="header">💬 Chat App</div>
+
+  <div id="messages"></div>
+
+  <div class="input-area">
+    <input type="text" id="msginput" placeholder="Type a message..." />
+    <button id="btn">Send</button>
+  </div>
+</div>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+  const socket = io();
+  const msgInput = document.querySelector('#msginput');
+  const sendBtn = document.querySelector('#btn');
+  const chatBox = document.querySelector('#chat');
+
+  //display msgs
+  socket.on (' message',(message)=>{
+    addMessages(message,'other')
+  })
+
+  //button clicked
+  sendBtn.addEventListener('click', sendMessages)
+
+  //Enter press
+  msgInput.addEventListener('keypress',(e)=>{
+    if(e.key === "Enter")sendMessages();
+  })
+  function sendMessages(){
+      const messages = msgInput.value.trim();
+      if(!messages)return;
+      addMessages(messages,'me');
+      socket.emit('message', message)
+      msgInput.value = ''
+  }
+
+  //add msgs to ui
+  // function addMessages(text,type){
+    //  const p = document.createElement('p')
+    // p.textContent = text;
+
+  //   //optional styling
+    //  p.style.textAlign = type === "me"? "right" : "left"
+    // chatBox.appendChild(p);
+
+  //   // autoscroll
+  //   chatBox.scrollTop = chatBox.scrollHeight;
+  // }
+
+  function addMessages(text, type){
+  const msg = document.createElement('div');
+  msg.classList.add('message', type);
+
+  const bubble = document.createElement('div');
+  bubble.classList.add('bubble');
+  bubble.textContent = text;
+
+  msg.appendChild(bubble);
+  document.querySelector('#messages').appendChild(msg);
+
+  const chatBox = document.querySelector('#messages');
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+     </script>
+
+</body>
+</html>
